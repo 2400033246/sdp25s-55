@@ -1,0 +1,66 @@
+
+services:
+
+  postgres:
+    image: postgres:18
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: auction_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  service-registry:
+    build:
+      context: "C:/Users/LEKHANA/Downloads/Service-Registry (1)/Service-Registry"
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+    depends_on:
+      - postgres
+
+  auction-service:
+    build:
+      context: "C:/Users/LEKHANA/Downloads/Auction-Service (2)/Auction-Service"
+    container_name: auction-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres
+      - service-registry
+
+  bidding-service:
+    build:
+      context: "C:/Users/LEKHANA/Downloads/Bidding-Service (1)/Bidding-Service"
+    container_name: bidding-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - postgres
+      - service-registry
+
+  payment-service:
+    build:
+      context: "C:/Users/LEKHANA/Downloads/Payment-Service (1)/Payment-Service"
+    container_name: payment-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - postgres
+      - service-registry
+
+  api-gateway:
+    build:
+      context: "C:/Users/LEKHANA/Downloads/API-Gateway1 (1)/API-Gateway1"
+    container_name: api-gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - service-registry
+
+volumes:
+  postgres_data:

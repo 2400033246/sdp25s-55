@@ -1,0 +1,3 @@
+
+CREATE DATABASE bidding_db;
+CREATE DATABASE payment_db;
